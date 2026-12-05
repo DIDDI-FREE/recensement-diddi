@@ -43,12 +43,32 @@ model Fiche {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   photos         Photo[]
+  whatsappEnvoi  WhatsAppEnvoi?
 
   @@index([telephoneSujet, type]) // index, PAS unique : les doublons sont stockés (statut "doublon")
   @@index([commercialId])
   @@index([zoneEnregistrement])
   @@index([statut, type])
   @@map("fiches")
+}
+
+model WhatsAppEnvoi {
+  id             String    @id @default(uuid())
+  ficheId        String    @unique
+  fiche          Fiche     @relation(fields: [ficheId], references: [id])
+  numero         String
+  message        String
+  statut         String    @default("en_attente") // en_attente | en_cours | envoye | erreur | ignore
+  tentatives     Int       @default(0)
+  prochainEssai DateTime?
+  envoyeAt       DateTime?
+  dernierErreur  String?
+  messageId      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([statut, prochainEssai])
+  @@map("whatsapp_envois")
 }
 
 model Photo {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import prisma from '../lib/prisma';
 import { savePhoto } from './photoService';
+import { creerEnvoiWhatsApp } from './whatsappService';
 
 export const TYPES_FICHE = ['chauffeur', 'livreur', 'restaurant', 'agent_commercial'] as const;
 
@@ -139,6 +140,13 @@ export async function processSync(
             },
           });
         }
+
+        await creerEnvoiWhatsApp(tx, {
+          id: creee.id,
+          type: fiche.type,
+          telephoneSujet: fiche.telephone_sujet,
+          donnees: JSON.stringify(fiche.donnees),
+        });
 
         return {
           statut: statut === 'doublon' ? ('doublon' as const) : ('ok' as const),

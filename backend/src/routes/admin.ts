@@ -170,6 +170,18 @@ router.get('/export/csv', requireAuth, requireAdmin, async (_req, res) => {
   return res.send(csv);
 });
 
+/** GET /api/admin/whatsapp-envois — file des confirmations WhatsApp. */
+router.get('/whatsapp-envois', requireAuth, requireAdmin, async (_req, res) => {
+  const envois = await prisma.whatsAppEnvoi.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 500,
+    include: {
+      fiche: { select: { id: true, type: true, telephoneSujet: true, timestampLocal: true } },
+    },
+  });
+  return res.json({ envois });
+});
+
 /** POST /api/admin/commerciaux — créer un compte commercial ou admin (réservé admin) */
 router.post('/commerciaux', requireAuth, requireAdmin, async (req, res) => {
   const parsed = createCommercialSchema.safeParse(req.body);

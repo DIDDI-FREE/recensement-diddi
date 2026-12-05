@@ -8,6 +8,7 @@ import statsRoutes from './routes/stats';
 import adminRoutes from './routes/admin';
 import photosRoutes from './routes/photos';
 import { seedIfNeeded } from './seed-runner';
+import { demarrerFileWhatsApp } from './services/whatsappService';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -35,6 +36,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 
 async function main() {
   await seedIfNeeded();
+  demarrerFileWhatsApp();
 
   app.listen(PORT, () => {
     console.log(`API DiddiFree démarrée sur http://localhost:${PORT}`);
