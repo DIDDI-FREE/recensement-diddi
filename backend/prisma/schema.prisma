@@ -52,10 +52,31 @@ model Fiche {
   @@map("fiches")
 }
 
+model WhatsAppCampagne {
+  id          String          @id @default(uuid())
+  nom         String
+  statut      String          @default("en_cours") // en_cours | pause | terminee | annulee
+  total       Int             @default(0)
+  envoyes     Int             @default(0)
+  erreurs     Int             @default(0)
+  ignores     Int             @default(0)
+  demarreeAt DateTime?
+  termineeAt DateTime?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  envois     WhatsAppEnvoi[]
+
+  @@index([statut, createdAt])
+  @@map("whatsapp_campagnes")
+}
+
 model WhatsAppEnvoi {
   id             String    @id @default(uuid())
   ficheId        String    @unique
   fiche          Fiche     @relation(fields: [ficheId], references: [id])
+  campagneId     String?
+  campagne       WhatsAppCampagne? @relation(fields: [campagneId], references: [id])
+  campagneFicheKey String?  @unique
   numero         String
   message        String
   statut         String    @default("en_attente") // en_attente | en_cours | envoye | erreur | ignore
@@ -68,6 +89,7 @@ model WhatsAppEnvoi {
   updatedAt      DateTime  @updatedAt
 
   @@index([statut, prochainEssai])
+  @@index([campagneId, statut])
   @@map("whatsapp_envois")
 }
 

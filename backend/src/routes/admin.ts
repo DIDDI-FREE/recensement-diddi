@@ -4,6 +4,7 @@ import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import prisma from '../lib/prisma';
 import { requireAuth, requireAdmin } from '../middleware/auth';
+import { changerEtatCampagne, creerCampagneHistorique, relancerErreursCampagne } from '../services/whatsappService';
 
 const router = Router();
 
@@ -177,9 +178,41 @@ router.get('/whatsapp-envois', requireAuth, requireAdmin, async (_req, res) => {
     take: 500,
     include: {
       fiche: { select: { id: true, type: true, telephoneSujet: true, timestampLocal: true } },
+      campagne: { select: { id: true, nom: true, statut: true } },
     },
   });
   return res.json({ envois });
+});
+
+/** GET /api/admin/whatsapp-campagnes — campagnes historiques WhatsApp. */
+router.get('/whatsapp-campagnes', requireAuth, requireAdmin, async (_req, res) => {
+  const campagnes = await prisma.whatsAppCampagne.findMany({ orderBy: { createdAt: 'desc' }, take: 20 });
+  return res.json({ campagnes });
+});
+
+/** POST /api/admin/whatsapp-campagnes — prépare et démarre une campagne sans doublons. */
+router.post('/whatsapp-campagnes', requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const campagne = await creerCampagneHistorique();
+    return res.status(201).json({ campagne });
+  } catch (error) {
+    return res.status(409).json({ erreur: error instanceof Error ? error.message : 'Création de la campagne impossible' });
+  }
+});
+
+router.post('/whatsapp-campagnes/:id/pause', requireAuth, requireAdmin, async (req, res) => {
+  await changerEtatCampagne(req.params.id, 'pause');
+  return res.json({ ok: true });
+});
+
+router.post('/whatsapp-campagnes/:id/reprendre', requireAuth, requireAdmin, async (req, res) => {
+  await changerEtatCampagne(req.params.id, 'en_cours');
+  return res.json({ ok: true });
+});
+
+router.post('/whatsapp-campagnes/:id/relancer-erreurs', requireAuth, requireAdmin, async (req, res) => {
+  await relancerErreursCampagne(req.params.id);
+  return res.json({ ok: true });
 });
 
 /** POST /api/admin/commerciaux — créer un compte commercial ou admin (réservé admin) */
