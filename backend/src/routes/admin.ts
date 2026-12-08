@@ -187,7 +187,12 @@ router.get('/whatsapp-envois', requireAuth, requireAdmin, async (_req, res) => {
 /** GET /api/admin/whatsapp-campagnes — campagnes historiques WhatsApp. */
 router.get('/whatsapp-campagnes', requireAuth, requireAdmin, async (_req, res) => {
   const campagnes = await prisma.whatsAppCampagne.findMany({ orderBy: { createdAt: 'desc' }, take: 20 });
-  return res.json({ campagnes });
+  const campagnesAvecCompteurs = await Promise.all(campagnes.map(async (campagne) => {
+    const groupes = await prisma.whatsAppEnvoi.groupBy({ by: ['statut'], where: { campagneId: campagne.id }, _count: { _all: true } });
+    const compteurs = Object.fromEntries(groupes.map((g) => [g.statut, g._count._all ?? 0]));
+    return { ...campagne, en_attente: compteurs.en_attente ?? 0, en_cours: compteurs.en_cours ?? 0 };
+  }));
+  return res.json({ campagnes: campagnesAvecCompteurs });
 });
 
 /** POST /api/admin/whatsapp-campagnes — prépare et démarre une campagne sans doublons. */

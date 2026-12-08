@@ -85,6 +85,12 @@ export default function Layout({ user, onLogout }: Props) {
             </NavLink>
           )}
           {user.role === 'admin' && (
+            <NavLink to="/whatsapp-campagnes" className={lienNav}>
+              <span className="text-xs font-bold">WA</span>
+              WhatsApp
+            </NavLink>
+          )}
+          {user.role === 'admin' && (
             <NavLink to="/gestion" className={lienNav}>
               <span className="text-xl">👥</span>
               Équipe
